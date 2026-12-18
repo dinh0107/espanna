@@ -125,6 +125,7 @@ body {
   display: inline-block;
   flex-shrink: 0;
   padding: 0.1875rem 0;
+  padding-right: 2.5rem;
 }
 
 .site-logo-img {

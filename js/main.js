@@ -83,7 +83,7 @@ $(function () {
     if (Math.abs(diff) < 2) {
       return;
     }
-    var duration = 420;
+    var duration = Math.min(1100, Math.max(600, Math.abs(diff) * 0.12));
     var startTime = null;
     if (lockSpy) {
       isNavScrolling = true;
@@ -93,8 +93,7 @@ $(function () {
         startTime = now;
       }
       var progress = Math.min((now - startTime) / duration, 1);
-      // Cubic ease-out: instant start on frame 1, silky stop, consistent across all OS/browsers
-      var eased = 1 - Math.pow(1 - progress, 3);
+      var eased = Math.sin((progress * Math.PI) / 2);
       window.scrollTo(0, Math.round(startY + diff * eased));
       if (progress < 1) {
         scrollRafId = window.requestAnimationFrame(step);
