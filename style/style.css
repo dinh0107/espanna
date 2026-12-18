@@ -708,8 +708,8 @@ body {
   margin: 0 0 2rem;
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 3rem;
-  line-height: 4.5rem;
+  font-size: 2.5rem;
+  line-height: 3.5rem;
   letter-spacing: -0.03rem;
   text-transform: uppercase;
   color: var(--text-heading);
@@ -721,7 +721,7 @@ body {
 }
 
 .section-title--gold {
-  line-height: 4.2rem;
+  line-height: 3.5rem;
   background: var(--grad-text-gold);
   -webkit-background-clip: text;
   background-clip: text;
@@ -755,9 +755,7 @@ body {
 }
 
 .product-card:hover {
-  transform: translateY(-0.375rem);
   background-color: var(--color-white);
-  box-shadow: 0 1rem 2rem rgba(17, 53, 85, 0.12);
 }
 
 .product-card-media {
@@ -795,7 +793,7 @@ body {
   border-bottom: 0.0625rem solid var(--border-light);
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 1.125rem;
+  font-size: 1.1rem;
   line-height: 1.6875rem;
   text-transform: uppercase;
   color: var(--text-heading);
@@ -828,7 +826,7 @@ body {
 }
 
 .product-card-value {
-  font-size: 0.875rem;
+  font-size: 0.975rem;
   font-weight: 700;
   line-height: 1.3125rem;
   text-transform: uppercase;
@@ -1916,7 +1914,7 @@ body {
 .contact-title {
   margin-bottom: 2rem;
   font-family: var(--font-heading);
-  font-size: 1.9375rem;
+  font-size: 1.5375rem;
   font-weight: 600;
   line-height: 2.7125rem;
   color: var(--text-heading);
@@ -2328,6 +2326,22 @@ body {
   background-color: var(--color-white);
   border: 0.0625rem solid rgba(179, 16, 34, 0.2);
   box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(0.5rem);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+.floating-cta-btn-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.floating-cta-btn-top.is-visible:hover {
+  transform: translateY(-0.125rem);
 }
 
 @keyframes floating-cta-ripple {
@@ -2683,7 +2697,9 @@ body {
 
   .exp-slide,
   .exp-slide.is-active {
-    width: 18rem;
+    width: 100%;
+    max-width: 22rem;
+    margin: 0 auto;
     transition: none;
   }
 
@@ -3069,17 +3085,14 @@ body {
     gap: 1rem;
   }
 
-  .exp-slide,
-  .exp-slide.is-active {
-    width: 17.5rem;
-  }
-
   .exp-quote-text {
     min-height: 13rem;
   }
 
   .exp-controls {
     justify-content: center;
+    width: 100%;
+    margin-top: 1.5rem;
   }
 
   .exp-stat-num {

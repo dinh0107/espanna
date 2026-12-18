@@ -2,6 +2,7 @@ $(function () {
   var $mobileNav = $("#mobile-nav");
   var $navLinks = $(".site-nav-link, .site-mobile-nav-link");
   var $siteHeader = $("#site-header");
+  var $backToTop = $("#back-to-top");
   var activeNavHref = $navLinks.filter(".is-active").first().attr("href") || "";
   var isNavScrolling = false;
   var navScrollTicking = false;
@@ -27,10 +28,12 @@ $(function () {
   }
 
   function updateActiveNavOnScroll() {
+    var scrollTop = $(window).scrollTop();
+    $backToTop.toggleClass("is-visible", scrollTop > 300);
+
     if (isNavScrolling || !navSections.length) {
       return;
     }
-    var scrollTop = $(window).scrollTop();
     var headerH = $siteHeader.outerHeight() || 0;
     var activeHref = navSections[0].href;
 
@@ -60,13 +63,42 @@ $(function () {
 
   updateActiveNavOnScroll();
 
-  function hideMobileDrawer() {
-    if ($mobileNav.length && window.bootstrap && window.bootstrap.Offcanvas) {
+  var navScrollEndTimer = null;
+
+  function smoothScrollTo(topPos, lockSpy) {
+    if (lockSpy) {
+      isNavScrolling = true;
+      if (navScrollEndTimer) {
+        clearTimeout(navScrollEndTimer);
+      }
+      navScrollEndTimer = setTimeout(function () {
+        isNavScrolling = false;
+        navScrollEndTimer = null;
+      }, 700);
+    }
+    window.scrollTo({
+      top: Math.max(0, Math.round(topPos)),
+      behavior: "smooth"
+    });
+  }
+
+  function scrollToTarget($target, lockSpy) {
+    if (!$target.length) {
+      return;
+    }
+    var runScroll = function () {
+      var headerH = $siteHeader.outerHeight() || 0;
+      smoothScrollTo($target.offset().top - headerH, lockSpy);
+    };
+    if ($mobileNav.length && $mobileNav.hasClass("show") && window.bootstrap && window.bootstrap.Offcanvas) {
       var drawer = window.bootstrap.Offcanvas.getInstance($mobileNav[0]);
       if (drawer) {
+        $mobileNav.one("hidden.bs.offcanvas", runScroll);
         drawer.hide();
+        return;
       }
     }
+    runScroll();
   }
 
   $navLinks.on("click", function (e) {
@@ -75,38 +107,21 @@ $(function () {
 
     if ($target.length) {
       e.preventDefault();
-      var headerH = $siteHeader.outerHeight() || 0;
-      isNavScrolling = true;
-      $("html, body").stop(true).animate(
-        { scrollTop: $target.offset().top - headerH },
-        {
-          duration: 400,
-          always: function () {
-            isNavScrolling = false;
-          }
-        }
-      );
+      setActiveNav(targetHref);
+      scrollToTarget($target, true);
     }
-
-    setActiveNav(targetHref);
-    hideMobileDrawer();
-  });
-
-  $(".site-mobile-cta").on("click", function () {
-    hideMobileDrawer();
   });
 
   $("#back-to-top").on("click", function (e) {
     e.preventDefault();
-    $("html, body").stop(true).animate({ scrollTop: 0 }, 400);
+    smoothScrollTo(0, false);
   });
 
   $(".btn-espana[href^='#']").on("click", function (e) {
     var $target = $($(this).attr("href"));
     if ($target.length) {
       e.preventDefault();
-      var headerH = $siteHeader.outerHeight() || 0;
-      $("html, body").stop(true).animate({ scrollTop: $target.offset().top - headerH }, 400);
+      scrollToTarget($target, false);
     }
   });
 
@@ -345,13 +360,12 @@ $(function () {
 
     $expOwl.owlCarousel({
       loop: true,
-      autoWidth: true,
       nav: false,
       dots: false,
       smartSpeed: 450,
       responsive: {
-        0: { margin: 12 },
-        992: { margin: getExpDesktopMargin() }
+        0: { items: 1, autoWidth: false, margin: 12 },
+        992: { autoWidth: true, margin: getExpDesktopMargin() }
       }
     });
 
