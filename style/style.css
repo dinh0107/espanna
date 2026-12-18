@@ -33,6 +33,7 @@
 }
 
 :root {
+  scroll-behavior: auto;
   /* Fonts */
   --font-body: "SVN-Avo", sans-serif;
   --font-heading: "Trajan Pro 3", serif;

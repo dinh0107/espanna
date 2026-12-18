@@ -63,23 +63,47 @@ $(function () {
 
   updateActiveNavOnScroll();
 
-  var navScrollEndTimer = null;
+  var scrollRafId = null;
+
+  function cancelSmoothScroll() {
+    if (scrollRafId) {
+      window.cancelAnimationFrame(scrollRafId);
+      scrollRafId = null;
+      isNavScrolling = false;
+    }
+  }
+
+  $(window).on("wheel touchstart", cancelSmoothScroll);
 
   function smoothScrollTo(topPos, lockSpy) {
+    cancelSmoothScroll();
+    var startY = window.scrollY || window.pageYOffset || 0;
+    var targetY = Math.max(0, Math.round(topPos));
+    var diff = targetY - startY;
+    if (Math.abs(diff) < 2) {
+      return;
+    }
+    var duration = 420;
+    var startTime = null;
     if (lockSpy) {
       isNavScrolling = true;
-      if (navScrollEndTimer) {
-        clearTimeout(navScrollEndTimer);
-      }
-      navScrollEndTimer = setTimeout(function () {
-        isNavScrolling = false;
-        navScrollEndTimer = null;
-      }, 700);
     }
-    window.scrollTo({
-      top: Math.max(0, Math.round(topPos)),
-      behavior: "smooth"
-    });
+    function step(now) {
+      if (startTime === null) {
+        startTime = now;
+      }
+      var progress = Math.min((now - startTime) / duration, 1);
+      // Cubic ease-out: instant start on frame 1, silky stop, consistent across all OS/browsers
+      var eased = 1 - Math.pow(1 - progress, 3);
+      window.scrollTo(0, Math.round(startY + diff * eased));
+      if (progress < 1) {
+        scrollRafId = window.requestAnimationFrame(step);
+      } else {
+        scrollRafId = null;
+        isNavScrolling = false;
+      }
+    }
+    scrollRafId = window.requestAnimationFrame(step);
   }
 
   function scrollToTarget($target, lockSpy) {
