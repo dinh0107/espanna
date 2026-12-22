@@ -447,19 +447,120 @@ $(function () {
     $(this).toggleClass("has-value", $(this).val() !== "");
   });
 
-  $("#contact-form").on("submit", function (e) {
-    e.preventDefault();
-    var $feedback = $("#contact-feedback");
-    var name = $.trim($("#contact-name").val());
-    var phone = $.trim($("#contact-phone").val());
+  $(document).ready(function () {
+    // Khởi tạo EmailJS
+    emailjs.init({
+      publicKey: "D-bHvrtfyqEYyhHrT"
+    });
 
-    if (!name || !phone) {
-      $feedback.addClass("is-error").text("Vui lòng nhập đầy đủ họ tên và số điện thoại.");
-      return;
-    }
+    const $form = $("#contact-form");
+    const $submitBtn = $form.find(".contact-submit");
 
-    $feedback.removeClass("is-error").text("Cảm ơn bạn! Chúng tôi sẽ liên hệ tư vấn sớm nhất.");
-    this.reset();
-    $("#contact-product").removeClass("has-value");
+    // Submit form
+    $form.on("submit", async function (e) {
+      e.preventDefault();
+
+      const name = $.trim($("#contact-name").val());
+      const phone = $.trim($("#contact-phone").val());
+
+      const product = $("#contact-product");
+      const contactMethod = $form.find('[name="contact_method"]:checked').val();
+      const message = $.trim($("#contact-message").val());
+
+      // Validate họ tên
+      if (!name) {
+        $.toast({
+          icon: "error",
+          position: "bottom-right",
+          heading: "Vui lòng nhập họ và tên!"
+        });
+
+        $("#contact-name").trigger("focus");
+        return;
+      }
+
+      // Validate số điện thoại
+      if (!phone) {
+        $.toast({
+          icon: "error",
+          position: "bottom-right",
+          heading: "Vui lòng nhập số điện thoại!"
+        });
+
+        $("#contact-phone").trigger("focus");
+        return;
+      }
+
+      const phoneRegex = /^(0|\+84)[0-9]{9,10}$/;
+      const normalizedPhone = phone.replace(/[\s.-]/g, "");
+
+      if (!phoneRegex.test(normalizedPhone)) {
+        $.toast({
+          icon: "error",
+          position: "bottom-right",
+          heading: "Số điện thoại không hợp lệ!"
+        });
+
+        $("#contact-phone").trigger("focus");
+        return;
+      }
+
+      // Dữ liệu gửi EmailJS
+      const templateParams = {
+        full_name: name,
+        phone: phone,
+        product: product.find("option:selected").text(),
+        contact_method: contactMethod || "",
+        message: message
+      };
+
+      $submitBtn.prop("disabled", true);
+
+      Swal.fire({
+        title: "Đang gửi thông tin...",
+        text: "Vui lòng chờ trong giây lát.",
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        await emailjs.send(
+            "service_z4cb0bt",
+            "template_6mkmzde",
+            templateParams
+        );
+
+        Swal.close();
+
+        $form[0].reset();
+        product.removeClass("has-value");
+
+        $.toast({
+          icon: "success",
+          position: "bottom-right",
+          heading: "Gửi thông tin thành công!"
+        });
+
+      } catch (error) {
+        console.error("EmailJS Error:", error);
+
+        Swal.close();
+
+        $.toast({
+          icon: "error",
+          position: "bottom-right",
+          heading: "Gửi thông tin thất bại!"
+        });
+
+      } finally {
+        $submitBtn.prop("disabled", false);
+      }
+    });
   });
+
+
+
 });
+
+
